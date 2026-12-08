@@ -1,0 +1,819 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PhysioSense | Physiological Monitoring</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+    <div id="app">
+
+        <!-- HEADER -->
+        <header class="header">
+
+            <div class="brand">
+
+                <div class="brand-icon">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </div>
+
+                <div class="brand-text">
+                    <h1>PhysioSense</h1>
+                    <p>PERSONAL PHYSIOLOGICAL MONITORING</p>
+                </div>
+
+            </div>
+
+            <div class="header-label">
+                <i class="fa-solid fa-shield-heart"></i>
+                <span>Personal Monitoring Platform</span>
+            </div>
+
+        </header>
+
+
+        <!-- AUTHENTICATION PAGE -->
+        <main class="main-content">
+
+            <!-- INTRODUCTION -->
+            <section class="intro-section">
+
+                <div class="intro-badge">
+                    <span class="status-dot"></span>
+                    PHYSIOLOGICAL MONITORING SYSTEM
+                </div>
+
+                <h2>
+                    Track Your Signals.
+                    <span>Understand Your Responses.</span>
+                </h2>
+
+                <p>
+                    Explore your physiological responses through
+                    heart rate and electrodermal activity monitoring.
+                    Record measurements and follow changes across
+                    different activities and sessions.
+                </p>
+
+                <div class="features">
+
+                    <div class="feature">
+
+                        <i class="fa-solid fa-heart-pulse"></i>
+
+                        <div>
+                            <h3>Heart Rate</h3>
+                            <p>BPM monitoring</p>
+                        </div>
+
+                    </div>
+
+                    <div class="feature">
+
+                        <i class="fa-solid fa-wave-square"></i>
+
+                        <div>
+                            <h3>Skin Conductance</h3>
+                            <p>GSR monitoring</p>
+                        </div>
+
+                    </div>
+
+                    <div class="feature">
+
+                        <i class="fa-solid fa-chart-line"></i>
+
+                        <div>
+                            <h3>Measurement History</h3>
+                            <p>Session analysis</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- AUTHENTICATION CONTAINER -->
+            <section id="auth-container">
+
+                <div class="auth-heading">
+
+                    <div class="auth-icon">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+
+                    <h2>Welcome</h2>
+
+                    <p>
+                        Sign in or create an account to access
+                        your personal monitoring dashboard.
+                    </p>
+
+                </div>
+
+                <div id="message"></div>
+
+
+                <!-- LOGIN FORM -->
+                <form id="login-form">
+
+                    <h3>Sign In</h3>
+
+                    <label for="login-email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="login-email"
+                        placeholder="Enter your email"
+                        required
+                    >
+
+                    <label for="login-password">Password</label>
+
+                    <input
+                        type="password"
+                        id="login-password"
+                        placeholder="Enter your password"
+                        required
+                    >
+
+                    <button type="submit">
+                        Sign In
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                </form>
+
+
+                <!-- REGISTRATION FORM -->
+                <form id="register-form">
+
+                    <h3>Create Account</h3>
+
+                    <label for="register-name">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="register-name"
+                        placeholder="Enter your full name"
+                        required
+                    >
+
+                    <label for="register-email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="register-email"
+                        placeholder="Enter your email"
+                        required
+                    >
+
+                    <label for="register-password">Password</label>
+
+                    <input
+                        type="password"
+                        id="register-password"
+                        placeholder="Create a password"
+                        minlength="6"
+                        required
+                    >
+
+                    <button type="submit">
+                        Create Account
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                </form>
+
+            </section>
+
+        </main>
+
+
+        <!-- MONITORING DASHBOARD -->
+        <section id="dashboard" class="dashboard hidden">
+
+            <!-- DASHBOARD HEADER -->
+            <div class="dashboard-header">
+
+                <div>
+
+                    <span class="section-label">
+                        PERSONAL MONITORING
+                    </span>
+
+                    <h2>Monitoring Dashboard</h2>
+
+                    <p>
+                        Track your physiological signals and session activity.
+                    </p>
+
+                </div>
+
+                <div class="user-actions">
+
+                    <span id="user-name">Welcome!</span>
+
+                    <button id="logout-button" class="logout-button">
+
+                        <i class="fa-solid fa-right-from-bracket"></i>
+
+                        Sign Out
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- DEVICE STATUS -->
+            <div class="device-status-card">
+
+                <div class="device-status-info">
+
+                    <i class="fa-solid fa-microchip"></i>
+
+                    <div>
+
+                        <h3>Monitoring Device</h3>
+
+                        <p id="device-status">
+                            Waiting for device connection
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <span id="device-indicator" class="status-badge">
+                    Disconnected
+                </span>
+
+            </div>
+
+
+            <!-- LIVE MEASUREMENTS -->
+            <div class="dashboard-section">
+
+                <h3>Live Measurements</h3>
+
+                <div class="measurement-grid">
+
+                    <!-- HEART RATE -->
+                    <div class="measurement-card">
+
+                        <div class="measurement-card-top">
+
+                            <span>Heart Rate</span>
+
+                            <i class="fa-solid fa-heart-pulse"></i>
+
+                        </div>
+
+                        <div class="measurement-value">
+
+                            <span id="bpm-value">--</span>
+
+                            <small>BPM</small>
+
+                        </div>
+
+                        <p>Heart rate measurement</p>
+
+                    </div>
+
+
+                    <!-- SKIN CONDUCTANCE -->
+                    <div class="measurement-card">
+
+                        <div class="measurement-card-top">
+
+                            <span>Skin Conductance</span>
+
+                            <i class="fa-solid fa-wave-square"></i>
+
+                        </div>
+
+                        <div class="measurement-value">
+
+                            <span id="gsr-value">--</span>
+
+                            <small>µS</small>
+
+                        </div>
+
+                        <p>Electrodermal activity</p>
+
+                    </div>
+
+
+                    <!-- GSR CHANGE -->
+                    <div class="measurement-card">
+
+                        <div class="measurement-card-top">
+
+                            <span>GSR Change</span>
+
+                            <i class="fa-solid fa-chart-line"></i>
+
+                        </div>
+
+                        <div class="measurement-value">
+
+                            <span id="gsr-change">--</span>
+
+                            <small>%</small>
+
+                        </div>
+
+                        <p>Change relative to baseline</p>
+
+                    </div>
+
+
+                    <!-- PHYSIOLOGICAL RESPONSE -->
+                    <div class="measurement-card">
+
+                        <div class="measurement-card-top">
+
+                            <span>Response Level</span>
+
+                            <i class="fa-solid fa-brain"></i>
+
+                        </div>
+
+                        <div class="response-value" id="response-level">
+                            Waiting
+                        </div>
+
+                        <p>Physiological response indicator</p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- MEASUREMENT SESSION -->
+            <div class="dashboard-section session-panel">
+
+                <div>
+
+                    <h3>Measurement Session</h3>
+
+                    <p>
+                        Select an activity before starting a measurement.
+                    </p>
+
+                </div>
+
+                <div class="session-controls">
+
+                    <div class="session-type-control">
+
+                        <label for="session-type">
+                            Session Type
+                        </label>
+
+                        <select id="session-type">
+
+                            <option value="REST">
+                                Rest
+                            </option>
+
+                            <option value="AFTER_ACTIVITY">
+                                After Physical Activity
+                            </option>
+
+                            <option value="MENTAL_TASK">
+                                Mental Task
+                            </option>
+
+                            <option value="RECOVERY">
+                                Recovery
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="session-buttons">
+
+                        <button id="start-session" class="start-button">
+
+                            <i class="fa-solid fa-play"></i>
+
+                            Start Measurement
+
+                        </button>
+
+                        <button id="stop-session" class="stop-button" disabled>
+
+                            <i class="fa-solid fa-stop"></i>
+
+                            Stop Measurement
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div class="session-info">
+
+                    <span>Session status:</span>
+
+                    <strong id="session-status">
+                        Not started
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- MEASUREMENT HISTORY -->
+            <div class="dashboard-section history-panel">
+
+                <div class="history-heading">
+
+                    <div>
+
+                        <h3>Measurement History</h3>
+
+                        <p>
+                            Review your previous measurement sessions.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div id="history-container">
+
+                    <p class="empty-history">
+                        No measurement sessions available yet.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- SESSION DETAILS -->
+            <div id="session-details"
+                class="dashboard-section session-details-panel hidden">
+
+                <div class="details-heading">
+
+                    <div>
+                        <h3>Session Details</h3>
+                        <p>Detailed analysis of your measurement session.</p>
+                    </div>
+
+                    <button id="close-session-details" class="details-back-button">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        Back to History
+                    </button>
+
+                </div>
+
+
+                <!-- SESSION INFORMATION -->
+                <div class="session-info-grid">
+
+                    <div class="session-info-card">
+                        <span>Session Type</span>
+                        <strong id="detail-session-type">--</strong>
+                    </div>
+
+                    <div class="session-info-card">
+                        <span>Date</span>
+                        <strong id="detail-session-date">--</strong>
+                    </div>
+
+                    <div class="session-info-card">
+                        <span>Duration</span>
+                        <strong id="detail-session-duration">--</strong>
+                    </div>
+
+                    <div class="session-info-card">
+                        <span>Status</span>
+                        <strong id="detail-session-status">--</strong>
+                    </div>
+
+                </div>
+
+
+                <!-- BPM STATISTICS -->
+                <h4 class="details-section-title">
+                    Heart Rate Statistics
+                </h4>
+
+                <div class="bpm-statistics">
+
+                    <div class="bpm-stat-card">
+                        <span>Average BPM</span>
+                        <strong id="average-bpm">--</strong>
+                    </div>
+
+                    <div class="bpm-stat-card">
+                        <span>Minimum BPM</span>
+                        <strong id="minimum-bpm">--</strong>
+                    </div>
+
+                    <div class="bpm-stat-card">
+                        <span>Maximum BPM</span>
+                        <strong id="maximum-bpm">--</strong>
+                    </div>
+
+                </div>
+
+
+                <!-- BPM CHART -->
+                <div class="bpm-chart-section">
+
+                    <h4>Heart Rate Over Time</h4>
+
+                    <p>
+                        Changes in heart rate during the measurement session.
+                    </p>
+
+                    <div class="bpm-chart-container">
+                        <canvas id="bpm-chart"></canvas>
+                    </div>
+
+                </div>
+
+                <p id="details-message" class="details-message"></p>
+
+
+                <!-- GSR RESPONSE ANALYSIS -->
+                <div class="gsr-analysis-section">
+
+                    <div class="gsr-heading">
+
+                        <h4>GSR Response Analysis</h4>
+
+                        <p>
+                            Analysis of skin conductance and physiological response levels.
+                        </p>
+
+                    </div>
+
+
+                    <!-- GSR STATISTICS -->
+                    <div class="gsr-statistics">
+
+                        <div class="gsr-stat-card">
+
+                            <span>Average Conductance</span>
+
+                            <strong id="average-gsr">--</strong>
+
+                            <small>µS</small>
+
+                        </div>
+
+
+                        <div class="gsr-stat-card">
+
+                            <span>Average GSR Change</span>
+
+                            <strong id="average-gsr-change">--</strong>
+
+                            <small>%</small>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- RESPONSE LEVEL DISTRIBUTION -->
+                    <div class="response-distribution">
+
+                        <h5>Response Level Distribution</h5>
+
+
+                        <!-- LOW -->
+                        <div class="response-row">
+
+                            <div class="response-row-info">
+
+                                <span class="response-name low-text">
+                                    Low
+                                </span>
+
+                                <strong id="low-count">
+                                    0 measurements · 0%
+                                </strong>
+
+                            </div>
+
+                            <div class="response-progress">
+
+                                <div id="low-bar"
+                                    class="response-progress-fill low-fill">
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- MODERATE -->
+                        <div class="response-row">
+
+                            <div class="response-row-info">
+
+                                <span class="response-name moderate-text">
+                                    Moderate
+                                </span>
+
+                                <strong id="moderate-count">
+                                    0 measurements · 0%
+                                </strong>
+
+                            </div>
+
+                            <div class="response-progress">
+
+                                <div id="moderate-bar"
+                                    class="response-progress-fill moderate-fill">
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- HIGH -->
+                        <div class="response-row">
+
+                            <div class="response-row-info">
+
+                                <span class="response-name high-text">
+                                    High
+                                </span>
+
+                                <strong id="high-count">
+                                    0 measurements · 0%
+                                </strong>
+
+                            </div>
+
+                            <div class="response-progress">
+
+                                <div id="high-bar"
+                                    class="response-progress-fill high-fill">
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <p id="gsr-measurement-count"
+                            class="gsr-measurement-count">
+                            0 classified GSR measurements
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- COMBINED PHYSIOLOGICAL RESPONSE -->
+                <div class="combined-response-section">
+
+                    <div class="combined-response-heading">
+
+                        <h4>Combined Physiological Response</h4>
+
+                        <p>
+                            Changes in heart rate and skin conductance compared to baseline.
+                        </p>
+
+                    </div>
+
+
+                    <div class="combined-response-grid">
+
+                        <!-- BPM DIRECTION -->
+                        <div class="combined-response-card">
+
+                            <span class="combined-response-label">
+                                Heart Rate (BPM)
+                            </span>
+
+                            <div class="combined-response-value">
+
+                                <span id="combined-bpm-arrow"
+                                    class="response-arrow">→</span>
+
+                                <span id="combined-bpm-status">
+                                    Not available
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- GSR DIRECTION -->
+                        <div class="combined-response-card">
+
+                            <span class="combined-response-label">
+                                Skin Conductance (GSR)
+                            </span>
+
+                            <div class="combined-response-value">
+
+                                <span id="combined-gsr-arrow"
+                                    class="response-arrow">→</span>
+
+                                <span id="combined-gsr-status">
+                                    Not available
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- COMBINED INTERPRETATION -->
+                    <div class="combined-response-summary">
+
+                        <strong id="combined-response-title">
+                            Combined response unavailable
+                        </strong>
+
+                        <p id="combined-response-description">
+                            More valid BPM and GSR measurements are needed to compare both parameters.
+                        </p>
+
+                    </div>
+
+
+                    <p class="combined-response-note">
+                        This comparison describes changes in measured physiological signals.
+                        It does not determine stress or diagnose a medical condition.
+                    </p>
+
+                </div>
+
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="footer">
+
+            <p>
+                <i class="fa-regular fa-heart"></i>
+
+                PhysioSense — Personal Physiological Monitoring
+            </p>
+
+            <span>
+                This platform is designed for physiological monitoring
+                and educational analysis, not medical diagnosis.
+            </span>
+
+        </footer>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+    <script type="module" src="/app.js"></script>
+
+</body>
+
+</html>
