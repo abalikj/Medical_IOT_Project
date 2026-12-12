@@ -7,16 +7,11 @@ from pathlib import Path
 import paho.mqtt.client as mqtt
 from dotenv import load_dotenv
 
-from backend.firebase_service import (
-    get_active_session,
-    save_measurement,
-    update_device_status
-)
 
-from backend.signal_processing import (
-    process_batch,
-    reset_buffers
-)
+
+
+
+from backend.device_message_handler import handle_device_message
 
 
 # =====================================
@@ -85,236 +80,12 @@ def on_connect(client, userdata, flags, reason_code, properties):
 
 def on_message(client, userdata, message):
 
-    global last_device_status
-
-    topic = message.topic
-
     try:
 
-        payload = message.payload.decode("utf-8")
-
-        # =================================
-        # Device status
-        # =================================
-
-        if topic == STATUS_TOPIC:
-
-            device_status = payload.strip().upper()
-
-            print("\nDevice status:", device_status)
-
-            allowed_statuses = [
-                "READY",
-                "MEASURING",
-                "STOPPED"
-            ]
-
-            if device_status not in allowed_statuses:
-
-                print("Unknown device status:", device_status)
-                return
-
-            active_session = get_active_session(DEVICE_ID)
-
-            if active_session is None:
-
-                print("No prepared session for this device.")
-                return
-
-            # Update Firestore status
-            update_device_status(
-                DEVICE_ID,
-                device_status
-            )
-
-            # Reset signal buffers when measurement starts
-            if (
-                device_status == "MEASURING"
-                and last_device_status != "MEASURING"
-            ):
-
-                reset_buffers()
-
-                print("Signal buffers reset for new session.")
-
-            if device_status == "READY":
-
-                print("Device is ready for measurement.")
-
-            elif device_status == "MEASURING":
-
-                print("Measurement started.")
-
-            elif device_status == "STOPPED":
-
-                print("Measurement stopped.")
-
-            last_device_status = device_status
-
-            return
-
-        # =================================
-        # Sensor measurements
-        # =================================
-
-        if topic == SENSORS_TOPIC:
-
-            data = json.loads(payload)
-
-            device_id = data.get("deviceId")
-
-            if device_id != DEVICE_ID:
-
-                print("Unknown device:", device_id)
-                return
-
-            pulse_samples = data.get("pulseSamples")
-            gsr_samples = data.get("gsrSamples")
-
-            pulse_interval = data.get("pulseIntervalMs")
-            gsr_interval = data.get("gsrIntervalMs")
-
-            # =================================
-            # Validate received data
-            # =================================
-
-            if not isinstance(pulse_samples, list):
-
-                raise ValueError("Invalid Pulse samples.")
-
-            if not isinstance(gsr_samples, list):
-
-                raise ValueError("Invalid GSR samples.")
-
-            if len(pulse_samples) != 100:
-
-                raise ValueError("Expected 100 Pulse samples.")
-
-            if len(gsr_samples) != 10:
-
-                raise ValueError("Expected 10 GSR samples.")
-
-            if not all(
-                isinstance(value, (int, float))
-                and not isinstance(value, bool)
-                for value in pulse_samples + gsr_samples
-            ):
-
-                raise ValueError("Sensor samples must be numeric.")
-
-            if pulse_interval != 5:
-
-                raise ValueError("Unexpected Pulse sampling interval.")
-
-            if gsr_interval != 50:
-
-                raise ValueError("Unexpected GSR sampling interval.")
-
-            # =================================
-            # Check active measurement session
-            # =================================
-
-            active_session = get_active_session(device_id)
-
-            if active_session is None:
-
-                print("No active session. Sensor data ignored.")
-                return
-
-            if active_session["status"] != "MEASURING":
-
-                print("Device is not measuring. Data ignored.")
-                return
-            if last_device_status != "MEASURING":
-
-                reset_buffers()
-
-                last_device_status = "MEASURING"
-
-                print("Signal buffers synchronized with active session.")
-
-            
-
-            # =================================
-            # Process sensor signals
-            # =================================
-
-            results = process_batch(
-                pulse_samples,
-                gsr_samples,
-                pulse_interval,
-                gsr_interval
-            )
-
-            # =================================
-            # Save measurements to Firestore
-            # =================================
-
-            save_measurement(
-                uid=active_session["uid"],
-                session_id=active_session["sessionId"],
-                bpm=results["bpm"],
-                gsr_conductance_us=results["gsrConductanceUs"],
-                gsr_change_percent=results["gsrChangePercent"],
-                response_level=results["physiologicalResponseLevel"]
-            )
-
-            # =================================
-            # Display processing results
-            # =================================
-
-            print("\n========== SENSOR BATCH ==========")
-
-            print("Device ID:", device_id)
-
-            print("Session ID:", active_session["sessionId"])
-
-            print("Pulse samples received:", len(pulse_samples))
-            print("GSR samples received:", len(gsr_samples))
-
-            print("Pulse sample rate: 200 Hz")
-            print("GSR sample rate: 20 Hz")
-
-            if results["bpm"] is not None:
-
-                print("Heart rate:", results["bpm"], "BPM")
-
-            else:
-
-                print("Heart rate: Collecting signal data...")
-
-            if results["gsrConductanceUs"] is not None:
-
-                print(
-                    "GSR Conductance:",
-                    results["gsrConductanceUs"],
-                    "µS"
-                )
-
-            else:
-
-                print("GSR Conductance: Collecting signal data...")
-
-            if results["gsrChangePercent"] is not None:
-
-                print(
-                    "GSR Change:",
-                    results["gsrChangePercent"],
-                    "%"
-                )
-
-            else:
-
-                print("GSR Change: Calibrating...")
-
-            print(
-                "Physiological Response:",
-                results["physiologicalResponseLevel"]
-            )
-
-            print("Measurement saved to Firestore.")
-            print("==================================")
-
+        handle_device_message(
+            message.topic,
+            message.payload
+        )
 
     except (
         ValueError,
@@ -323,7 +94,7 @@ def on_message(client, userdata, message):
         json.JSONDecodeError
     ) as error:
 
-        print("\nSensor data processing error:", error)
+        print("\nMQTT message processing error:", error)
 
     except Exception as error:
 

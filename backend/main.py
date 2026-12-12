@@ -1,3 +1,12 @@
+
+import hmac
+import json
+
+from fastapi import Header
+
+from backend.device_message_handler import handle_device_message
+
+
 import os
 from pathlib import Path
 
@@ -55,6 +64,15 @@ COMMAND_TOPIC = "iot/device01/cmd"
 
 DEVICE_ID = "device01"
 
+# =====================================
+# EMQX HTTP Integration
+# =====================================
+
+EMQX_INGEST_API_KEY = os.getenv("EMQX_INGEST_API_KEY")
+
+SENSORS_TOPIC = "iot/device01/sensors"
+STATUS_TOPIC = "iot/device01/status"
+
 
 # =====================================
 # FastAPI application
@@ -66,12 +84,19 @@ app = FastAPI(
     version="1.0.0"
 )
 
+FRONTEND_ORIGINS = os.getenv(
+    "FRONTEND_ORIGINS",
+    "http://localhost:5173,http://127.0.0.1:5173"
+)
+
+allowed_origins = [
+    origin.strip()
+    for origin in FRONTEND_ORIGINS.split(",")
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173"
-    ],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"]
@@ -122,8 +147,15 @@ def get_current_user(
 # =====================================
 
 class PrepareSessionRequest(BaseModel):
-
+    
     sessionType: str
+    
+class MqttIngestRequest(BaseModel):
+
+    topic: str
+    payload: str | dict
+
+    
 
 
 # =====================================
@@ -493,3 +525,92 @@ def stop_measurement(
         status_code=409,
         detail="Session cannot be stopped in its current state."
     )
+
+
+# =====================================
+# EMQX HTTP message ingestion
+# =====================================
+
+@app.post("/mqtt/ingest")
+def receive_mqtt_message(
+    request: MqttIngestRequest,
+    x_emqx_api_key: str = Header(
+        default=None,
+        alias="X-EMQX-API-KEY"
+    )
+):
+
+    # Verify EMQX API key.
+
+    if not EMQX_INGEST_API_KEY:
+
+        raise HTTPException(
+            status_code=500,
+            detail="EMQX ingestion API key is not configured."
+        )
+
+    if (
+        x_emqx_api_key is None
+        or not hmac.compare_digest(
+            x_emqx_api_key,
+            EMQX_INGEST_API_KEY
+        )
+    ):
+
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid EMQX API key."
+        )
+
+    # Accept only the expected MQTT topics.
+
+    if request.topic not in [
+        SENSORS_TOPIC,
+        STATUS_TOPIC
+    ]:
+
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported MQTT topic."
+        )
+
+    # Convert JSON objects to JSON text.
+    # The shared handler expects sensor payloads as text.
+
+    if isinstance(request.payload, dict):
+
+        message_payload = json.dumps(request.payload)
+
+    else:
+
+        message_payload = request.payload
+
+    # Process the message using the shared handler.
+
+    try:
+
+        result = handle_device_message(
+            request.topic,
+            message_payload
+        )
+
+        return {
+            "status": "success",
+            "message": "EMQX message processed.",
+            "result": result
+        }
+
+    except (ValueError, TypeError, KeyError, json.JSONDecodeError) as error:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except Exception:
+
+        raise HTTPException(
+            status_code=500,
+            detail="Error processing EMQX message."
+        )
+

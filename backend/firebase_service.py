@@ -1,4 +1,6 @@
 
+import os
+
 import firebase_admin
 from firebase_admin import credentials, firestore, auth
 from pathlib import Path
@@ -8,11 +10,25 @@ from pathlib import Path
 # Firebase initialization
 # =====================================
 
-SERVICE_ACCOUNT_PATH = (
+LOCAL_SERVICE_ACCOUNT_PATH = (
     Path(__file__).resolve().parent / "serviceAccountKey.json"
 )
 
+SERVICE_ACCOUNT_PATH = Path(
+    os.getenv(
+        "GOOGLE_APPLICATION_CREDENTIALS",
+        str(LOCAL_SERVICE_ACCOUNT_PATH)
+    )
+)
+
+if not SERVICE_ACCOUNT_PATH.exists():
+
+    raise FileNotFoundError(
+        f"Firebase service account file not found: {SERVICE_ACCOUNT_PATH}"
+    )
+
 if not firebase_admin._apps:
+
     credential = credentials.Certificate(
         str(SERVICE_ACCOUNT_PATH)
     )
@@ -20,6 +36,7 @@ if not firebase_admin._apps:
     firebase_admin.initialize_app(credential)
 
 db = firestore.client()
+
 
 
 # =====================================
