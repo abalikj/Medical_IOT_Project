@@ -45,13 +45,22 @@ def handle_device_message(topic, payload):
 
         # Parse JSON sensor messages.
         if topic == SENSORS_TOPIC:
-            data = json.loads(payload)
+
+            if isinstance(payload, dict):
+                data = payload
+            else:
+                data = json.loads(payload)
+            if not isinstance(data, dict):
+                raise ValueError("Invalid sensor message format.")
 
         # =================================
         # Device status
         # =================================
 
         elif topic == STATUS_TOPIC:
+
+            if not isinstance(payload, str):
+                raise ValueError("Invalid device status payload.")
 
             device_status = payload.strip().upper()
 
