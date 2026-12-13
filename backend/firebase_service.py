@@ -14,10 +14,13 @@ LOCAL_SERVICE_ACCOUNT_PATH = (
     Path(__file__).resolve().parent / "serviceAccountKey.json"
 )
 
-SERVICE_ACCOUNT_PATH = os.getenv(
-    "GOOGLE_APPLICATION_CREDENTIALS",
-    str(Path(__file__).resolve().parent / "serviceAccountKey.json")
+SERVICE_ACCOUNT_PATH = Path(
+    os.getenv(
+        "GOOGLE_APPLICATION_CREDENTIALS",
+        str(LOCAL_SERVICE_ACCOUNT_PATH)
+    )
 )
+
 
 
 if not SERVICE_ACCOUNT_PATH.exists():
