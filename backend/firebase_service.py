@@ -442,16 +442,20 @@ def update_device_status(device_id, status):
         })
 
     # ESP32 confirms that measurement has stopped
+    
+    # ESP32 confirms that measurement has stopped
     elif status == "STOPPED":
 
         if current_session_status in ("measuring", "stopping"):
 
             finish_session(uid, session_id)
 
-        elif current_session_status == "ready":
+        elif current_session_status in ("preparing", "ready"):
 
-            # The prepared session remains available.
-            db.collection("devices").document(device_id).update({
-                "status": "READY",
-                "updatedAt": firestore.SERVER_TIMESTAMP
-            })
+            cancel_prepared_session(
+                uid=uid,
+                session_id=session_id,
+                reason="Device stopped before measurement started."
+            )
+
+            
