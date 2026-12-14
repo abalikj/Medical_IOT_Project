@@ -67,15 +67,18 @@ The system consists of four main layers:
 
 The ESP32 collects sensor readings using the following sampling intervals:
 **Pulse Sensor:** 200 Hz (one sample every 5 ms).
+
 **GSR Sensor:** 20 Hz (one sample every 50 ms).
 
 The collected samples are grouped into batches containing 100 pulse samples and 10 GSR samples before being transmitted to the backend.
+
 ## MQTT Communication
 
 The system uses three MQTT topics:
 #iot/device01/sensors#
 #iot/device01/status#
 #iot/device01/cmd
+
 The measurement session is managed through three commands:
 - ARM – Authorizes and prepares a measurement session.
 - START – Starts data acquisition.
@@ -118,11 +121,11 @@ npm install
 npm run dev
 ```
 
-### Local Device Monitoring
+## Local Device Monitoring
 
 When connected to a computer, the ESP32 can be monitored through the PlatformIO Serial Monitor, which displays sensor readings, MQTT connection status, received commands, and measurement state changes. The physical button also provides local interaction with the device.
 
-### Signal Processing and Analysis
+## Signal Processing and Analysis
 
 The backend processes the collected physiological signals.
 
@@ -131,7 +134,7 @@ The backend processes the collected physiological signals.
 - Band-pass filtering to reduce noise.
 - Peak detection.
 - Heart rate calculation in beats per minute (BPM).
-- GSR Signal Processing
+### GSR Signal Processing
 - Signal smoothing.
 - Baseline determination.
 - Calculation of percentage changes relative to the baseline.
