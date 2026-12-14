@@ -66,6 +66,7 @@ The system consists of four main layers:
 ## Sensor data collection
 
 The ESP32 collects sensor readings using the following sampling intervals:
+
 **Pulse Sensor:** 200 Hz (one sample every 5 ms).
 
 **GSR Sensor:** 20 Hz (one sample every 50 ms).
@@ -75,9 +76,12 @@ The collected samples are grouped into batches containing 100 pulse samples and 
 ## MQTT Communication
 
 The system uses three MQTT topics:
-#iot/device01/sensors#
-#iot/device01/status#
-#iot/device01/cmd
+
+**iot/device01/sensors**
+
+**iot/device01/status**
+
+**iot/device01/cmd**
 
 The measurement session is managed through three commands:
 - ARM – Authorizes and prepares a measurement session.
@@ -121,7 +125,7 @@ npm install
 npm run dev
 ```
 
-## Local Device Monitoring
+### Local Device Monitoring
 
 When connected to a computer, the ESP32 can be monitored through the PlatformIO Serial Monitor, which displays sensor readings, MQTT connection status, received commands, and measurement state changes. The physical button also provides local interaction with the device.
 
